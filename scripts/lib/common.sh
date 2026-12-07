@@ -72,3 +72,11 @@ write_summary() {
     printf '%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"
   fi
 }
+
+# Production publishes only from GitHub Actions on main. A local flag is not
+# enough: GITHUB_ACTIONS and GITHUB_REF are set by Actions itself.
+require_production_github_context() {
+  if [ "${GITHUB_ACTIONS:-}" != "true" ] || [ "${GITHUB_REF:-}" != "refs/heads/main" ]; then
+    die "Refusing a production deploy. This script runs only in GitHub Actions on refs/heads/main."
+  fi
+}

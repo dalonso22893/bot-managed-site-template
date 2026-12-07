@@ -67,9 +67,11 @@ Create a second token only if you want write mode. Do not add edit permissions t
 | Permission group | Access | Why |
 | --- | --- | --- |
 | Everything in the read-only table | Read | So the bot can show before and after. |
-| Account / Workers Scripts | Edit | Preview Worker deploys from the bot, if you allow them. |
+| Preview Worker | Editor, that Worker only | Preview changes, if you allow the bot to publish them. |
 | Zone / DNS | Edit | Record edits in this zone. |
 | Zone / Workers Routes | Edit | Route edits, if you allow them. |
+
+The legacy account-level **Workers Scripts Edit** permission can publish the production Worker. It is not a preview-only scope. Do not grant it on this token. Use the per-Worker Editor role scoped to the preview Worker only.
 
 Still one account and one zone. Do not grant zone delete, member edit, API token edit, billing, firewall, Zero Trust, Access, R2, D1, or KV.
 
