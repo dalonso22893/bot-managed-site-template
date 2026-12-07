@@ -1,0 +1,19 @@
+{
+  "name": "bot-managed-site",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Starter site and deploy pipeline for a bot-managed website.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "npm run build && node scripts/check.mjs && bash scripts/scan-forbidden.sh",
+    "deploy:preview": "bash scripts/deploy-cloudflare.sh preview",
+    "deploy:production": "bash scripts/deploy-cloudflare.sh production"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}

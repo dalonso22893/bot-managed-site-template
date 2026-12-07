@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Example site</title>
+    <meta name="description" content="Placeholder homepage for a bot-managed website. Replace this content with the real site.">
+    <meta name="theme-color" content="#f4f0e6">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="mast">
+      <p class="domain">example.com</p>
+      <p class="pill">Preview is private by default</p>
+    </header>
+    <main id="content">
+      <p class="kicker">Starter page</p>
+      <h1>Example site</h1>
+      <p class="lede">
+        This page ships with the bot-managed site template so the pipeline
+        has something real to build and deploy. Replace it with the site
+        you actually want. The branches, the preview, and the production
+        switch stay as they are.
+      </p>
+      <ol class="steps">
+        <li>
+          <h2>Preview</h2>
+          <p>A change is committed on the preview branch and published to a Cloudflare Worker.</p>
+        </li>
+        <li>
+          <h2>Review</h2>
+          <p>Cloudflare Access asks who you are before the preview opens. After you approve it, a pull request is opened.</p>
+        </li>
+        <li>
+          <h2>Publish</h2>
+          <p>A person merges into main. The merge deploys to the host you chose: a VPS, Cloudflare, or FTP.</p>
+        </li>
+      </ol>
+      <section class="note" aria-labelledby="replace-heading">
+        <h2 id="replace-heading">Replace this page</h2>
+        <p>
+          Edit the files in <code>site/</code>. The default build copies them
+          to <code>dist/</code>. Point any other static-site tool at
+          <code>dist/</code> and set the repository variable
+          <code>BUILD_COMMAND</code> when you outgrow the copy step.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <p>Placeholder content for example.com. Nothing here is a live customer site.</p>
+    </footer>
+  </body>
+</html>
