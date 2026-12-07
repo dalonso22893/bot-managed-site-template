@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Run the production target selected by DEPLOY_TARGET.
+# Refuses unless GitHub Actions is running on refs/heads/main.
 # Unset or "none" skips the deploy. A chosen target fails if its secrets
 # are missing. Unknown values fail.
 set -euo pipefail
@@ -7,6 +8,8 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(dirname "$0")/lib/common.sh"
 cd "$(repo_root)"
+
+require_production_github_context
 
 target="$(printf '%s' "${DEPLOY_TARGET:-}" | tr '[:upper:]' '[:lower:]')"
 
@@ -22,7 +25,7 @@ case "$target" in
     ;;
   cloudflare)
     note "Production target: cloudflare"
-    ALLOW_PRODUCTION_DEPLOY=1 bash scripts/deploy-cloudflare.sh production
+    bash scripts/deploy-cloudflare.sh production
     ;;
   ftp)
     note "Production target: ftp"

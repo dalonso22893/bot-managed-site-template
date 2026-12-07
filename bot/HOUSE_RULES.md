@@ -52,7 +52,7 @@ The bot does not approve its own pull request and does not merge it.
 
 Production runs in GitHub Actions on `main`, and only when `DEPLOY_TARGET` is `vps`, `cloudflare`, or `ftp`.
 
-The bot does not set `DEPLOY_TARGET`, does not run the production workflow, and does not call the production deploy scripts. `scripts/deploy-cloudflare.sh` refuses `--env production` unless Actions sets `ALLOW_PRODUCTION_DEPLOY=1`. The bot does not set that variable.
+The bot does not set `DEPLOY_TARGET`, does not run the production workflow, and does not call the production deploy scripts. Those scripts run only when GitHub Actions sets `GITHUB_ACTIONS=true` and `GITHUB_REF=refs/heads/main`. A local environment variable does not unlock them.
 
 ## Cloudflare, with no MCP and with MCP
 

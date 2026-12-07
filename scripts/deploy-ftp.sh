@@ -6,6 +6,8 @@ set -euo pipefail
 source "$(dirname "$0")/lib/common.sh"
 cd "$(repo_root)"
 
+require_production_github_context
+
 FTP_HOST="${FTP_HOST:-}"
 FTP_USER="${FTP_USER:-}"
 FTP_PASSWORD="${FTP_PASSWORD:-}"

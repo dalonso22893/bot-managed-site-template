@@ -4,7 +4,26 @@ A private-to-public starting point for a website run by a site bot. The bot edit
 
 No client names, live domains, tokens, or account identifiers belong in this repository. The domain placeholder is `example.com`. Where a step needs the real domain, the token is `{{SITE_DOMAIN}}`.
 
-This repository does not change its own visibility, rulesets, or secrets. A person does those steps after review.
+This repository does not change its own visibility, rulesets, or secrets. A person does those steps after review. How to report a problem, and what the bot is not allowed to do, is in [SECURITY.md](SECURITY.md).
+
+## Contents
+
+- [Use this template](#use-this-template)
+- [Lifecycle](#lifecycle)
+- [Repository layout](#repository-layout)
+- [Swap the build](#swap-the-build)
+- [Branches](#branches)
+- [Preview deploy](#preview-deploy)
+- [Protected main](#protected-main)
+- [Production deploy](#production-deploy)
+- [Secrets and variables](#secrets-and-variables)
+- [Site bot](#site-bot)
+- [Cloudflare MCP](#cloudflare-mcp)
+- [Cloudflare setup](#cloudflare-setup)
+- [Troubleshooting](#troubleshooting)
+- [Decisions](#decisions)
+- [License](#license)
+- [Security](SECURITY.md)
 
 ## Use this template
 
@@ -65,6 +84,7 @@ The bot never pushes to `main` and never deploys production. Opening the pull re
 | `.github/CODEOWNERS` | Who must approve `main`. |
 | `bot/` | Role prompt, house rules, and the optional Cloudflare MCP guide. |
 | `ADOPTION.md` | Checklist for moving an existing site onto this setup. |
+| `SECURITY.md` | How to report an issue, where secrets live, and what the bot may not do. |
 | `.env.example` | Names only. Real values stay in GitHub or Cloudflare. |
 
 `dist/`, `node_modules/`, `.env`, and `.dev.vars` are gitignored.
@@ -189,9 +209,9 @@ Then add that id in the environment settings UI. Re-running the helper does not 
 | `ftp` | FTP or FTPS via `lftp`. Missing secrets or an unknown protocol fail the job. |
 | anything else | The job fails and lists the allowed values. |
 
-When a real target is set, the job uses the GitHub environment `production`. You can require a reviewer on that environment. The environment, once the helper has created it, accepts deployments only from `main`.
+When a real target is set, the job uses the GitHub environment `production`. You can require a reviewer on that environment. The environment, once the helper has created it, accepts deployments only from `main`. The workflow also has a job-level condition so a manual run publishes only when the selected ref is `refs/heads/main`, including before that environment policy exists.
 
-`scripts/deploy-cloudflare.sh` refuses a production deploy unless `ALLOW_PRODUCTION_DEPLOY=1`. Only the production workflow sets that. A laptop and the site bot cannot publish production by running the npm script.
+`scripts/deploy-production.sh`, `scripts/deploy-vps.sh`, `scripts/deploy-ftp.sh`, and the production path of `scripts/deploy-cloudflare.sh` refuse to run unless `GITHUB_ACTIONS` is `true` and `GITHUB_REF` is `refs/heads/main`. Those values come from GitHub Actions. Setting a local variable does not unlock a production deploy. Preview deploys are a different command and are not covered by this gate.
 
 ### VPS
 
@@ -257,9 +277,11 @@ The token screen on some accounts still shows legacy permission groups. On other
 | Use | Legacy permission groups | Newer Workers roles | Zone scope |
 | --- | --- | --- | --- |
 | First deploy, which creates the Workers | Account / Workers Scripts / Edit, Account / Account Settings / Read | Workers Admin on the Workers product | None. This template does not edit DNS. |
-| Later deploys of those existing Workers | Account / Workers Scripts / Edit, Account / Account Settings / Read | Workers Editor on `example-site-preview` and, if needed, on `example-site` | None. |
+| Later production deploys from GitHub Actions | Account Settings Read. Avoid Workers Scripts Edit once the Worker exists. | Workers Editor on the production Worker only | None. |
 | MCP read-only | Account Settings Read, Workers Scripts Read, Cloudflare Pages Read, Zone Read, DNS Read, SSL and Certificates Read | A read role is enough if the screen offers one. Do not grant Editor or Admin. | The one zone. |
-| MCP write, opt-in | The read-only set, plus Workers Scripts Edit, DNS Edit, Workers Routes Edit | Editor on the preview Worker, plus DNS edit on the zone | The one zone. |
+| MCP write, opt-in | The read-only set, plus DNS Edit and Workers Routes Edit. Do not add Workers Scripts Edit. | Editor on the preview Worker only, plus DNS edit on the zone | The one zone. |
+
+The legacy account-level **Workers Scripts Edit** permission can publish the production Worker. It is not limited to preview. Do not grant it to the site bot or to the MCP token. For that token, use the per-Worker **Editor** role scoped to the preview Worker only (`example-site-preview` until you rename it). The GitHub Actions production token is a different secret, stored on the `production` environment, and it is the automation credential that may publish the production Worker.
 
 Dashboard clicks that attach a custom domain use your user account, not this token. Keep DNS edit off the Actions token so a workflow cannot retarget the zone.
 
@@ -305,7 +327,7 @@ The server can call any endpoint the token allows. The token is the control. Use
 
 **Read-only, the default.** The bot may check DNS records, certificate status, and Workers or Pages deployment status. It must not change them.
 
-**Write mode, opt-in.** A second token adds DNS edit, Workers script edit, and Workers route edit, still on one zone. Risks: a bad record or a bad preview deploy, and a stolen token that works until you revoke it. Safeguards: one zone, a fresh opt-in on every request, human confirmation of each change, a changelog committed on `preview` with no identifiers, no production deploy, and no Access edits. Revoke the token in the Cloudflare API tokens page, remove it from the client, and tell the bot `disable cloudflare write mode`.
+**Write mode, opt-in.** A second token may edit DNS and Workers routes on one zone, and may edit the preview Worker only. The legacy account-level Workers Scripts Edit permission can publish the production Worker, so do not grant it here. Use the per-Worker Editor role scoped to the preview Worker only. Risks: a bad record or a bad preview deploy, and a stolen token that works until you revoke it. Safeguards: one zone, a fresh opt-in on every request, human confirmation of each change, a changelog committed on `preview` with no identifiers, no production deploy, and no Access edits. Revoke the token in the Cloudflare API tokens page, remove it from the client, and tell the bot `disable cloudflare write mode`.
 
 `bot/MCP.md` is the copy the bot and a person can both keep open.
 
@@ -416,7 +438,7 @@ Leave `DEPLOY_TARGET` empty until one of these is ready. A merge will build and 
 | `rsync` is refused before it connects | `VPS_PATH` is `/` or another rejected root. |
 | FTPS fails certificate verification | The host certificate does not match. Fix the certificate. The template does not offer a switch to skip verification. |
 | Plain FTP warning | Expected. The password is unencrypted. Move the host to `ftps`. |
-| `deploy:production` fails on a laptop | Expected. Production deploys run in GitHub Actions. |
+| `deploy:production` fails on a laptop | Expected. The production scripts run only in GitHub Actions on `refs/heads/main`. |
 
 ## Decisions
 

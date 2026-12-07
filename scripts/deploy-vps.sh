@@ -6,6 +6,8 @@ set -euo pipefail
 source "$(dirname "$0")/lib/common.sh"
 cd "$(repo_root)"
 
+require_production_github_context
+
 VPS_HOST="${VPS_HOST:-}"
 VPS_USER="${VPS_USER:-}"
 VPS_SSH_KEY="${VPS_SSH_KEY:-}"

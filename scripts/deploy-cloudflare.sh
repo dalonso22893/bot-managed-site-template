@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Deploy dist/ to a Workers environment. Production is refused unless the
-# GitHub Actions production workflow sets ALLOW_PRODUCTION_DEPLOY=1.
+# Deploy dist/ to a Workers environment. Production is refused unless this
+# process is GitHub Actions on refs/heads/main. Preview deploys are unchanged.
 set -euo pipefail
 
 # shellcheck source=lib/common.sh
@@ -15,8 +15,8 @@ case "$target" in
     ;;
 esac
 
-if [ "$target" = "production" ] && [ "${ALLOW_PRODUCTION_DEPLOY:-}" != "1" ]; then
-  die "Refusing a production Cloudflare deploy. Production publishes from GitHub Actions after a merge to main."
+if [ "$target" = "production" ]; then
+  require_production_github_context
 fi
 
 require_secrets CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
