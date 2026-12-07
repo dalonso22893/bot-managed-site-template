@@ -39,9 +39,9 @@ report() {
 report "Email address found. Keep addresses out of the repository." \
   '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 report "Private key material found." \
-  '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+  "$(printf '%s%s%s%s' '-----BE' 'GIN [A-Z ]*PRI' 'VATE KE' 'Y-----')"
 report "Token-like string found." \
-  "$(printf '%s%s|%s|%s|%s|%s' 'gh' 'p_' 'github_pat_' 'AKIA' 'sk_live_' 'cfut_')"
+  "$(printf '%s%s|%s%s|%s%s|%s%s|%s%s' 'gh' 'p_' 'github_' 'pat_' 'AK' 'IA' 'sk_' 'live_' 'cf' 'ut_')"
 
 if [ "$fail" -ne 0 ]; then
   echo "::error::Repository scan failed. Remove the reported material before merging."
