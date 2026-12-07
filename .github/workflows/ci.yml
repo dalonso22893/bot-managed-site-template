@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install shellcheck
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y shellcheck
+          fi
+
+      - name: Install actionlint
+        run: bash scripts/install-actionlint.sh .tools
+
+      - name: Lint workflows
+        run: .tools/actionlint -color
+
+      - name: Lint shell scripts
+        run: shellcheck --source-path=SCRIPTDIR -x scripts/*.sh scripts/lib/*.sh
+
+      - name: Scan the tree
+        run: bash scripts/scan-forbidden.sh
+
+      - name: Build the site
+        env:
+          BUILD_COMMAND: ${{ vars.BUILD_COMMAND }}
+        run: bash scripts/ci-build.sh
+
+      - name: Check the build
+        run: node scripts/check.mjs
+
+      - name: Check the Worker config
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npx wrangler deploy --dry-run --env preview
+          npx wrangler deploy --dry-run --env production

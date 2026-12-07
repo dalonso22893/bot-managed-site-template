@@ -1,0 +1,23 @@
+name: Change request
+description: Describe a site change for the preview branch.
+title: "Change: "
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: Write the request the way you would hand it to the site bot.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Which pages or files?
+    validations:
+      required: false
+  - type: textarea
+    id: done
+    attributes:
+      label: How will you know the preview is right?
+    validations:
+      required: false
