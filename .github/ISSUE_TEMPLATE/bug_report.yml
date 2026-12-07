@@ -1,0 +1,23 @@
+name: Bug report
+description: Report something the site or the pipeline did wrong.
+title: "Bug: "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Branch or workflow
+      description: For example preview, main, CI, Preview, or Production.
+    validations:
+      required: false
