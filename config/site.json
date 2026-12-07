@@ -1,0 +1,13 @@
+{
+  "siteName": "Example site",
+  "domain": "example.com",
+  "preview": {
+    "protected": true,
+    "hostname": "preview.example.com",
+    "workerName": "example-site-preview"
+  },
+  "production": {
+    "hostname": "example.com",
+    "workerName": "example-site"
+  }
+}

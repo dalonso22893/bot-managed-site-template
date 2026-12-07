@@ -1,0 +1,59 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Bare `wrangler deploy` (no --env) publishes example-site-unconfigured.
+  // The pipelines always pass --env preview or --env production.
+  "name": "example-site-unconfigured",
+  "compatibility_date": "2026-12-07",
+  // Keep workers.dev off. A workers.dev hostname is public unless Access
+  // covers the Worker itself, and it would bypass a hostname-only policy.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  // Routes and custom domains are attached by a person in the dashboard.
+  // Leaving them out of this file keeps `wrangler deploy` from replacing
+  // those hostnames or requiring DNS write permission.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "env": {
+    "preview": {
+      "name": "example-site-preview",
+      "workers_dev": false,
+      "preview_urls": false,
+      "observability": {
+        "enabled": true,
+        "traces": {
+          "enabled": true
+        }
+      },
+      "assets": {
+        "directory": "./dist",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "404-page"
+      }
+    },
+    "production": {
+      "name": "example-site",
+      "workers_dev": false,
+      "preview_urls": false,
+      "observability": {
+        "enabled": true,
+        "traces": {
+          "enabled": true
+        }
+      },
+      "assets": {
+        "directory": "./dist",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "404-page"
+      }
+    }
+  }
+}
