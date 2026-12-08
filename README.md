@@ -151,9 +151,13 @@ After Access exists, set the repository variable `PREVIEW_HOSTNAME` to the hostn
 
 ## Protected main
 
-`main` should require a pull request, one approval from the code owner, a resolved review, and a passing `build` check. The branch must be up to date with `main`. Force-pushes and deletion are blocked. Nobody is on the bypass list, including admins.
+The ruleset applies to the default branch (`~DEFAULT_BRANCH`), which is `main`. `main` requires a pull request, one approval from the code owner, resolved review conversations, and a passing `build` check. The branch must be up to date with `main`. New pushes dismiss earlier approvals, and the most recent push must be approved by someone other than the account that pushed it. Force-pushes and deletion are blocked.
 
-`require_last_push_approval` is left off so a single owner can approve the bot's pull request and merge it. The bot is still not a code owner, so it cannot satisfy the review by itself. GitHub will still let any account with write access press merge after that review exists. The bot's rules forbid that press. Do not grant the bot admin.
+The only bypass is the **Repository admin** role, set to **For pull requests only**. Nobody, including the admin, can push or force-push straight to `main`. The bypass exists because a one-person team cannot approve its own pull request: when you pushed the last commit yourself, you merge with **Merge without waiting for requirements to be met**. When the bot pushed the last commit, approve its pull request as the code owner and merge normally. Do not set the admin bypass to **Always allow**, which would let pushes skip the pull request. Do not grant the bot admin.
+
+The bot is not a code owner, so it cannot satisfy the review by itself, and `require_last_push_approval` stops it from approving its own latest push. GitHub will still let any account with write access press merge after that review exists. The bot's rules forbid that press.
+
+If you adopt this template into an existing site that has no `build` job yet, remove the `required_status_checks` rule before you apply the ruleset, and add it back once `ci.yml` is in place. A required check that never runs blocks every merge.
 
 Replace the `CODEOWNERS` placeholder before you apply the ruleset. A placeholder cannot approve anything, and the ruleset would make `main` unmergeable.
 
@@ -185,7 +189,7 @@ gh api --method POST \
 
 Replace `{owner}/{repo}` with the repository, or let the helper read it from `gh`. Run the helper from a checkout of the default branch. It refuses to run while `CODEOWNERS` still contains the placeholder, and it will not duplicate a ruleset that already exists.
 
-The helper also creates `.github/rulesets/protect-preview.json`: direct pushes to `preview` stay allowed, force-push and deletion do not. Skip that file with `SKIP_PREVIEW_RULESET=1`.
+The helper also creates `.github/rulesets/protect-preview.json`: direct pushes to `preview` stay allowed, force-push and deletion do not. Nobody is on its bypass list, including admins. If `preview` history ever has to be rewritten, disable the ruleset for the push and re-enable it straight after. Skip that file with `SKIP_PREVIEW_RULESET=1`.
 
 The production environment is created without required reviewers. Add yourself in **Settings → Environments → production** if a person should approve the production job itself, in addition to approving the pull request. That gate is optional. Leave the preview environment without required reviewers.
 

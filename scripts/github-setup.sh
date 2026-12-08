@@ -86,8 +86,9 @@ else
 fi
 
 printf '%s\n' ""
-printf '%s\n' "Main now requires a pull request, one code-owner approval, and the build check."
-printf '%s\n' "Preview can still receive direct pushes. Force-push and deletion are blocked."
+printf '%s\n' "Main now requires a pull request, one code-owner approval, resolved conversations, and the build check."
+printf '%s\n' "Repository admins can bypass for pull requests only; nobody can push straight to main."
+printf '%s\n' "Preview can still receive direct pushes. Force-push and deletion are blocked for everyone, admins included."
 printf '%s\n' "The production environment has no required reviewer yet. Add one in"
 printf '%s\n' "Settings, Environments, production, if a person should approve the deploy itself."
 printf '%s\n' "Do not add required reviewers to the preview environment. The site bot must be able to deploy preview without a click."
